@@ -8,57 +8,112 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;background:#090d18;color:white;
-  font-family:Arial,sans-serif;padding:24px;
+  margin:0;padding:20px;background:#0b1020;
+  color:white;font-family:Arial,sans-serif
 }
-main{
-  max-width:430px;margin:55px auto;
-  background:#151d30;padding:25px;
-  border:1px solid #293958;border-radius:18px;
+.container{
+  max-width:430px;margin:35px auto;padding:24px;
+  background:#151d32;border-radius:18px
 }
-h1{text-align:center;color:#55aaff}
-p{text-align:center;color:#b8c4d8}
-input,button{
+h1{text-align:center;color:#55d6ff}
+p{text-align:center;color:#b8c5d8}
+button{
   width:100%;padding:14px;margin-top:12px;
-  border-radius:9px;font-size:16px;
+  border:0;border-radius:10px;background:#168dcc;
+  color:white;font-size:16px;font-weight:bold
 }
-input{background:#0b1220;color:white;border:1px solid #40516e}
-button{background:#2586ed;color:white;border:0;font-weight:bold}
-#status{text-align:center;margin-top:20px;color:#ffc65c}
-.small{font-size:12px;color:#91a0b8}
+.status{
+  padding:14px;background:#26334d;
+  border-radius:10px;margin-top:18px;text-align:center
+}
+#pairCode{
+  font-size:28px;letter-spacing:6px;
+  text-align:center;color:#55d6ff;font-weight:bold
+}
 </style>
 </head>
 <body>
-<main>
+<div class="container">
 <h1>PALZIM REMOTE</h1>
-<p>Dashboard Pairing Perangkat</p>
+<p>Firebase Device Pairing</p>
+<button id="loginBtn">Hubungkan ke Firebase</button>
+<div class="status" id="status">Belum terhubung</div>
+<div id="pairCode"></div>
+<button id="pairBtn" disabled>Buat kode pairing</button>
+<p>Bagikan kode hanya kepada perangkat yang ingin kamu hubungkan. Perangkat penerima harus menyetujui koneksi.</p>
+</div>
 
-<input id="pairCode" maxlength="6"
-placeholder="Masukkan kode 6 digit"
-inputmode="numeric">
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-<button onclick="checkCode()">Hubungkan</button>
+import { getAuth, signInAnonymously } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-<div id="status">Menunggu kode pairing</div>
-<p class="small">
-Perangkat harus menyetujui koneksi secara langsung.
-Tidak ada akses kamera atau kontrol diam-diam.
-</p>
-</main>
+import { getDatabase, ref, set } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-<script>
-function checkCode(){
-  const code=document.getElementById("pairCode").value.trim();
-  const status=document.getElementById("status");
+const firebaseConfig = {
+  apiKey: "AIzaSyDUTePSoD3AGRm27CG5MyC7JhOs10Rrj3A",
+  authDomain: "palzim-remote.firebaseapp.com",
+  databaseURL: "https://palzim-remote-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "palzim-remote",
+  storageBucket: "palzim-remote.firebasestorage.app",
+  messagingSenderId: "496912869662",
+  appId: "1:496912869662:web:eea5ebb4e02dce553fc10f"
+};
 
-  if(!/^[0-9]{6}$/.test(code)){
-    status.textContent="Masukkan 6 angka yang benar.";
-    return;
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const status = document.getElementById("status");
+const loginBtn = document.getElementById("loginBtn");
+const pairBtn = document.getElementById("pairBtn");
+const pairCode = document.getElementById("pairCode");
+
+let currentUser = null;
+
+loginBtn.onclick = async () => {
+  status.textContent = "Menghubungkan...";
+  try {
+    const result = await signInAnonymously(auth);
+    currentUser = result.user;
+    status.textContent = "Firebase berhasil terhubung!";
+    pairBtn.disabled = false;
+    loginBtn.disabled = true;
+  } catch (error) {
+    status.textContent = "Gagal: " + error.message;
   }
+};
 
-  status.textContent=
-    "Kode diterima. Menunggu persetujuan perangkat.";
-}
+pairBtn.onclick = async () => {
+  if (!currentUser) return;
+
+  const code = String(
+    Math.floor(100000 + Math.random() * 900000)
+  );
+
+  pairBtn.disabled = true;
+  status.textContent = "Membuat kode...";
+
+  try {
+    await set(
+      ref(db, "users/" + currentUser.uid + "/pairing"),
+      {
+        code: code,
+        status: "waiting",
+        createdAt: Date.now()
+      }
+    );
+
+    pairCode.textContent = code;
+    status.textContent = "Kode dibuat. Menunggu persetujuan perangkat.";
+  } catch (error) {
+    status.textContent = "Gagal: " + error.message;
+    pairBtn.disabled = false;
+  }
+};
 </script>
 </body>
 </html>

@@ -8,58 +8,56 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:20px;
- background:#080d19;color:white;
- font-family:Arial,sans-serif;
+  margin:0;background:#090d18;color:white;
+  font-family:Arial,sans-serif;padding:24px;
 }
 main{
- max-width:430px;margin:35px auto;
- padding:24px;background:#151e30;
- border-radius:18px;
+  max-width:430px;margin:55px auto;
+  background:#151d30;padding:25px;
+  border:1px solid #293958;border-radius:18px;
 }
-h1{text-align:center;color:#48cfff}
-p{text-align:center;color:#bdc8d9}
+h1{text-align:center;color:#55aaff}
+p{text-align:center;color:#b8c4d8}
 input,button{
- width:100%;padding:14px;margin-top:12px;
- border:0;border-radius:10px;font-size:16px;
+  width:100%;padding:14px;margin-top:12px;
+  border-radius:9px;font-size:16px;
 }
-input{background:#273650;color:white}
-button{background:#168dcc;color:white;font-weight:bold}
-#status{
- margin-top:18px;padding:14px;
- background:#26334d;border-radius:10px;
- text-align:center;
-}
+input{background:#0b1220;color:white;border:1px solid #40516e}
+button{background:#2586ed;color:white;border:0;font-weight:bold}
+#status{text-align:center;margin-top:20px;color:#ffc65c}
+.small{font-size:12px;color:#91a0b8}
 </style>
 </head>
 <body>
 <main>
 <h1>PALZIM REMOTE</h1>
-<p>Dashboard perangkat</p>
+<p>Dashboard Pairing Perangkat</p>
 
-<label>Kode pairing</label>
-<input id="code" maxlength="6"
- placeholder="Masukkan kode 6 angka">
+<input id="pairCode" maxlength="6"
+placeholder="Masukkan kode 6 digit"
+inputmode="numeric">
 
-<button onclick="pair()">Hubungkan perangkat</button>
+<button onclick="checkCode()">Hubungkan</button>
 
-<div id="status">Belum terhubung</div>
-
-<p>Hubungkan hanya perangkat milikmu atau perangkat yang penggunanya menyetujui.</p>
+<div id="status">Menunggu kode pairing</div>
+<p class="small">
+Perangkat harus menyetujui koneksi secara langsung.
+Tidak ada akses kamera atau kontrol diam-diam.
+</p>
 </main>
 
 <script>
-function pair(){
- const code=document.getElementById("code").value.trim();
- const status=document.getElementById("status");
+function checkCode(){
+  const code=document.getElementById("pairCode").value.trim();
+  const status=document.getElementById("status");
 
- if(!/^[0-9]{6}$/.test(code)){
-  status.textContent="Kode harus 6 angka.";
-  return;
- }
+  if(!/^[0-9]{6}$/.test(code)){
+    status.textContent="Masukkan 6 angka yang benar.";
+    return;
+  }
 
- status.textContent="Kode diterima: "+code+
- ". Menunggu persetujuan perangkat.";
+  status.textContent=
+    "Kode diterima. Menunggu persetujuan perangkat.";
 }
 </script>
 </body>
